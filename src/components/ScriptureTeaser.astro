@@ -231,6 +231,11 @@ const layers = scriptureSeasons.map((s) => ({
     min-height: 0;
     position: relative;
   }
+  /* The full module scrolls inside its card; if the pane shrank to fit, the
+     books would spill over the "keep returning to" footer on short screens. */
+  .scripture-teaser:not(.preview) .st-canon-pane {
+    flex-shrink: 0;
+  }
 
   .st-layer[hidden] {
     display: none;
