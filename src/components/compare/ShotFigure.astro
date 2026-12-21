@@ -1,99 +1,54 @@
 ---
-// ShotFigure — one screenshot slot. Renders the real capture once its entry in
-// content/compare/shots.ts is marked ready; until then, the native mock passed
-// in as children (for `fallback: "mock"` slots) or a quiet placeholder frame
-// that reserves the capture's exact aspect ratio.
-import { shotSrc, type Shot } from "../../content/compare/shots";
+// ShotFigure — one capture from content/compare/shots.ts, framed plainly (the
+// captures carry their own backdrop and window). Slots that aren't ready
+// render nothing, so the surrounding text stands on its own.
+import type { Shot } from "../../content/compare/shots";
 
 interface Props {
   shot: Shot;
   /** "wide" spans the long-form column's full width; "inline" sits in a grid. */
   size?: "wide" | "inline";
+  /** Above-the-fold capture: load eagerly at high priority. */
+  priority?: boolean;
+  /** Image only, no figure or caption — for composed layouts that caption the group. */
+  bare?: boolean;
   class?: string;
 }
 
-const { shot, size = "wide", class: className = "" } = Astro.props;
-const { src, src2x } = shotSrc(shot);
-const hasMock = Astro.slots.has("default");
-const mode = shot.ready ? "image" : shot.fallback === "mock" && hasMock ? "mock" : "placeholder";
-const ratio = `${shot.width} / ${shot.height}`;
+const { shot, size = "wide", priority = false, bare = false, class: className = "" } = Astro.props;
 ---
 
-<figure class:list={["shot", `shot-${size}`, `shot-${mode}`, className]} data-shot={shot.file}>
-  {
-    mode === "image" && (
-      <div class="frame" style={`aspect-ratio:${ratio}`}>
+{
+  shot.ready &&
+    (bare ? (
+      <div class:list={["frame", className]}>
         <img
-          src={src}
-          srcset={`${src} 1x, ${src2x} 2x`}
+          src={shot.src}
           width={shot.width}
           height={shot.height}
           alt={shot.alt}
-          loading="lazy"
+          loading={priority ? "eager" : "lazy"}
+          fetchpriority={priority ? "high" : "auto"}
           decoding="async"
         />
       </div>
-    )
-  }
-
-  {
-    mode === "mock" && (
-      <div class="mock-host">
-        <span class="sr-only">{shot.alt}</span>
-        <slot />
-      </div>
-    )
-  }
-
-  {
-    mode === "placeholder" && (
-      <div class="frame ph" style={`aspect-ratio:${ratio}`} role="img" aria-label={shot.alt}>
-        <div class="chrome" aria-hidden="true">
-          <span />
-          <span />
-          <span />
+    ) : (
+      <figure class:list={["shot", `shot-${size}`, className]}>
+        <div class="frame">
+          <img
+            src={shot.src}
+            width={shot.width}
+            height={shot.height}
+            alt={shot.alt}
+            loading={priority ? "eager" : "lazy"}
+            fetchpriority={priority ? "high" : "auto"}
+            decoding="async"
+          />
         </div>
-        {shot.frame === "split" && shot.panes ? (
-          <div class="panes" aria-hidden="true">
-            {shot.panes.map((label) => (
-              <div class="pane">
-                <p class="pane-label mono">{label}</p>
-                <div class="lines">
-                  <i style="width:38%" />
-                  <i style="width:72%" />
-                  <i style="width:88%" />
-                  <i style="width:64%" />
-                  <i style="width:80%" />
-                  <i style="width:46%" />
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div class="single" aria-hidden="true">
-            <div class="rail">
-              <i />
-              <i />
-              <i />
-              <i />
-            </div>
-            <div class="lines">
-              <i style="width:30%" />
-              <i style="width:78%" />
-              <i style="width:90%" />
-              <i style="width:66%" />
-              <i style="width:84%" />
-              <i style="width:52%" />
-            </div>
-          </div>
-        )}
-        <p class="badge mono" aria-hidden="true">Screenshot coming</p>
-      </div>
-    )
-  }
-
-  <figcaption>{shot.caption}</figcaption>
-</figure>
+        <figcaption>{shot.caption}</figcaption>
+      </figure>
+    ))
+}
 
 <style>
   .shot {
@@ -104,12 +59,12 @@ const ratio = `${shot.width} / ${shot.height}`;
   }
 
   .frame {
-    position: relative;
     width: 100%;
+    aspect-ratio: 16 / 10;
     overflow: hidden;
     border-radius: 16px;
     border: 1px solid var(--border);
-    background: var(--card-grad);
+    background: #f3ecdf;
     box-shadow:
       0 40px 80px -50px var(--shadow),
       0 0 60px -30px var(--accent-glow);
@@ -117,121 +72,7 @@ const ratio = `${shot.width} / ${shot.height}`;
   .frame img {
     display: block;
     width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  /* ---- placeholder ---- */
-  .ph {
-    display: flex;
-    flex-direction: column;
-  }
-  .ph::before {
-    content: "";
-    position: absolute;
-    inset: -20% -10% auto;
-    height: 70%;
-    background: radial-gradient(ellipse at 50% 0%, var(--accent-glow), transparent 70%);
-    pointer-events: none;
-  }
-  .chrome {
-    display: flex;
-    gap: 7px;
-    padding: 14px 16px;
-    border-bottom: 1px solid var(--border-dim);
-    position: relative;
-  }
-  .chrome span {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: var(--border-strong);
-  }
-  .lines {
-    display: flex;
-    flex-direction: column;
-    gap: 13px;
-  }
-  .lines i {
-    display: block;
-    height: 7px;
-    border-radius: 4px;
-    background: var(--border);
-  }
-  .lines i:first-child {
-    height: 11px;
-    background: var(--border-strong);
-    margin-bottom: 6px;
-  }
-  .panes {
-    flex: 1;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
-  .pane {
-    padding: clamp(18px, 4vw, 40px);
-    position: relative;
-  }
-  .pane + .pane {
-    border-left: 1px solid var(--border-dim);
-  }
-  .pane-label {
-    font-size: 11px;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin-bottom: 22px;
-  }
-  .pane + .pane .pane-label {
-    color: var(--dawn-1);
-  }
-  .single {
-    flex: 1;
-    display: grid;
-    grid-template-columns: 22% 1fr;
-  }
-  .rail {
-    border-right: 1px solid var(--border-dim);
-    padding: clamp(16px, 3vw, 28px) 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-  .rail i {
-    display: block;
-    height: 7px;
-    width: 70%;
-    border-radius: 4px;
-    background: var(--border-dim);
-  }
-  .single .lines {
-    padding: clamp(18px, 4vw, 40px);
-  }
-  .badge {
-    position: absolute;
-    right: 16px;
-    bottom: 14px;
-    font-size: 10.5px;
-    letter-spacing: 1.6px;
-    text-transform: uppercase;
-    color: var(--muted);
-    border: 1px solid var(--border);
-    background: var(--surface-strong);
-    border-radius: 100px;
-    padding: 5px 11px;
-  }
-
-  /* ---- native mock ---- */
-  .mock-host {
-    position: relative;
-  }
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
+    height: auto;
   }
 
   figcaption {
@@ -247,12 +88,8 @@ const ratio = `${shot.width} / ${shot.height}`;
   }
 
   @media (max-width: 560px) {
-    .lines {
-      gap: 10px;
-    }
-    .badge {
-      right: 10px;
-      bottom: 10px;
+    .frame {
+      border-radius: 12px;
     }
   }
 </style>
