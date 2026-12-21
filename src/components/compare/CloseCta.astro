@@ -1,0 +1,87 @@
+---
+// CloseCta — the quiet closing band on long-form pages: a heading, optional
+// body, one solid and one ghost button. Mirrors the full footer's CTA look.
+import DawnGlow from "../DawnGlow.astro";
+
+interface Link {
+  label: string;
+  href: string;
+}
+interface Props {
+  /** May carry <em> for the gold accent. */
+  heading: string;
+  body?: string;
+  primary: Link;
+  secondary?: Link;
+  id?: string;
+}
+const { heading, body, primary, secondary, id } = Astro.props;
+---
+
+<section class="close" id={id}>
+  <DawnGlow variant="bloom" intensity={0.55} />
+  <div class="inner">
+    <h2 set:html={heading} />
+    {body && <p class="body">{body}</p>}
+    <div class="ctas">
+      <a href={primary.href} class="btn btn-primary">{primary.label}</a>
+      {secondary && <a href={secondary.href} class="btn btn-ghost">{secondary.label}</a>}
+    </div>
+  </div>
+</section>
+
+<style>
+  .close {
+    position: relative;
+    overflow: hidden;
+    max-width: 1040px;
+    margin: 24px auto 56px;
+    padding: 72px 28px;
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    background: var(--card-grad);
+    text-align: center;
+  }
+  .inner {
+    position: relative;
+    max-width: 640px;
+    margin: 0 auto;
+  }
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: clamp(30px, 4.4vw, 48px);
+    letter-spacing: -1px;
+    line-height: 1.08;
+    margin-bottom: 18px;
+  }
+  h2 :global(em) {
+    font-style: italic;
+    color: var(--gold);
+  }
+  .body {
+    font-size: 17.5px;
+    line-height: 1.7;
+    color: var(--paper-dim);
+    font-weight: 300;
+    text-align: left;
+    margin-bottom: 32px;
+  }
+  .ctas {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 28px;
+  }
+  .body + .ctas {
+    margin-top: 0;
+  }
+
+  @media (max-width: 600px) {
+    .close {
+      padding: 52px 22px;
+      border-radius: 18px;
+    }
+  }
+</style>
