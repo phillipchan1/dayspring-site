@@ -23,7 +23,7 @@ export const faqs = [
   },
   {
     q: "I already journal in Day One, Notes, or on paper. Why switch?",
-    a: "You don't start over — import from <strong>Day One, Diarly, or Markdown</strong> (photos and original dates intact), parsed privately on your own device. What you can't get anywhere else is the long view: the <a href=\"/features#scripture\">Lamp</a>, the <a href=\"/features#looking-back\">Ascent</a>, and the <a href=\"/features#altar\">Altar</a> turn years of writing into something you can finally <em>see</em>. And because you bring your history, that look-back is ready on day one.",
+    a: "You don't start over — import from <strong>Day One, Diarly, or Markdown</strong> (photos and original dates intact), parsed privately on your own device. What you can't get anywhere else is the long view: the <a href=\"/features#scripture\">Lamp</a>, the <a href=\"/features#looking-back\">Ascent</a>, and the <a href=\"/features#altar\">Altar</a> turn years of writing into something you can finally <em>see</em>. And because you bring your history, that look-back is ready on day one. If you're weighing the two, here's <a href=\"/vs/day-one\">an honest comparison of Dayspring and Day One</a>.",
   },
   {
     q: "What if I don't keep it up?",
