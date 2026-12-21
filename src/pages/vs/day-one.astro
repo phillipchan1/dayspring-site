@@ -4,14 +4,15 @@ import SectionReveal from "../../components/SectionReveal.astro";
 import ShotFigure from "../../components/compare/ShotFigure.astro";
 import FaqList from "../../components/compare/FaqList.astro";
 import CloseCta from "../../components/compare/CloseCta.astro";
-import SlashCommandsMock from "../../components/SlashCommandsMock.astro";
-import ScriptureTeaser from "../../components/ScriptureTeaser.astro";
+import DemoVideo from "../../components/compare/DemoVideo.astro";
 import { vsDayOne as c } from "../../content/compare/vsDayOne";
-import { shots } from "../../content/compare/shots";
-import { slashCommands } from "../../content/home";
+import { shots, demos, type Shot } from "../../content/compare/shots";
 import { appNode, faqNode, graph } from "../../lib/schema";
 
 const jsonLd = graph(appNode(c.schemaDescription), faqNode(c.path, c.faqs));
+
+// Situation 1 is about prayer (the Altar), situation 2 about a hard season (the Ascent).
+const situationShots: (Shot | undefined)[] = [shots.vsAltarSubjects, shots.vsAscent];
 ---
 
 <Longform
@@ -26,7 +27,7 @@ const jsonLd = graph(appNode(c.schemaDescription), faqNode(c.path, c.faqs));
   byline={c.hero.byline}
 >
   <SectionReveal class="lf-section lf-wide lf-flush">
-    <ShotFigure shot={shots.vsHero} />
+    <ShotFigure shot={shots.vsHero} priority />
   </SectionReveal>
 
   {/* ---- side by side ---- */}
@@ -75,37 +76,42 @@ const jsonLd = graph(appNode(c.schemaDescription), faqNode(c.path, c.faqs));
 
   {/* ---- where Dayspring is different ---- */}
   <section class="lf-section lf-wide" aria-labelledby="different-h">
-    <div class="diff-copy">
-      <SectionReveal>
-        <h2 id="different-h">{c.dayspringDifferent.heading}</h2>
-        <p class="lf-prose intro">{c.dayspringDifferent.intro}</p>
-      </SectionReveal>
-      <ul class="diff-points">
-        {
-          c.dayspringDifferent.points.map((pt, i) => (
-            <SectionReveal as="li" delay={i * 40}>
+    <SectionReveal class="diff-copy">
+      <h2 id="different-h">{c.dayspringDifferent.heading}</h2>
+      <p class="lf-prose intro">{c.dayspringDifferent.intro}</p>
+    </SectionReveal>
+    <ul class="diff-rows">
+      {
+        c.dayspringDifferent.points.map((pt, i) => (
+          <li class="diff-row">
+            <SectionReveal class="diff-text">
               <h3>{pt.title}</h3>
               <p set:html={pt.body} />
             </SectionReveal>
-          ))
-        }
-      </ul>
-    </div>
-    <div class="diff-shots">
-      <SectionReveal>
-        <ShotFigure shot={shots.vsSlashMenu} size="inline">
-          <SlashCommandsMock
-            commands={slashCommands.commands.filter((cmd) => cmd.id !== "image")}
-            editorLines={slashCommands.editorLines}
-          />
-        </ShotFigure>
-      </SectionReveal>
-      <SectionReveal delay={80}>
-        <ShotFigure shot={shots.vsLamp} size="inline">
-          <ScriptureTeaser defaultSeason="spring" />
-        </ShotFigure>
-      </SectionReveal>
-    </div>
+            <SectionReveal class="diff-visual" delay={80}>
+              {i === 0 && (
+                <figure class="stack">
+                  <ShotFigure shot={shots.vsSlashMenu} bare class="stack-back" />
+                  <ShotFigure shot={shots.vsScriptureResults} bare class="stack-front" />
+                  <figcaption>{shots.vsSlashMenu.caption} {shots.vsScriptureResults.caption}</figcaption>
+                </figure>
+              )}
+              {i === 1 && <ShotFigure shot={shots.vsRitualExamen} size="inline" />}
+              {i === 2 && <ShotFigure shot={shots.vsLamp} size="inline" />}
+              {i === 3 && <ShotFigure shot={shots.vsLampBook} size="inline" />}
+            </SectionReveal>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  {/* ---- in motion ---- */}
+  <section class="lf-section lf-wide" aria-label="Dayspring in thirty seconds">
+    <SectionReveal>
+      <p class="lf-tag motion-tag">In motion</p>
+      <DemoVideo demo={demos.vsDayOne} />
+    </SectionReveal>
   </section>
 
   {/* ---- four real situations ---- */}
@@ -129,6 +135,9 @@ const jsonLd = graph(appNode(c.schemaDescription), faqNode(c.path, c.faqs));
                 <dd set:html={s.dayspring} />
               </div>
             </dl>
+            {situationShots[i] && (
+              <ShotFigure shot={situationShots[i]} size="inline" class="situation-shot" />
+            )}
             <p class="trade">
               <strong>The trade:</strong> <Fragment set:html={s.trade} />
             </p>
@@ -276,41 +285,83 @@ const jsonLd = graph(appNode(c.schemaDescription), faqNode(c.path, c.faqs));
   }
 
   /* ---- where Dayspring is different ---- */
-  .diff-copy {
+  .lf-section :global(.diff-copy) {
     max-width: 720px;
-    margin: 0 auto 44px;
+    margin: 0 auto 56px;
   }
-  .intro {
-    margin-bottom: 28px;
-  }
-  .diff-points {
+  .diff-rows {
     list-style: none;
     display: grid;
-    gap: 22px;
+    gap: clamp(56px, 8vw, 96px);
   }
-  .diff-points :global(li) {
+  .diff-row {
+    display: grid;
+    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+    gap: clamp(32px, 5vw, 64px);
+    align-items: center;
+  }
+  .diff-row:nth-child(even) {
+    grid-template-columns: minmax(0, 1.28fr) minmax(0, 0.72fr);
+  }
+  .diff-row:nth-child(even) :global(.diff-text) {
+    order: 2;
+  }
+  .diff-row :global(.diff-text) {
     padding-left: 18px;
     border-left: 1px solid var(--border-strong);
   }
-  .diff-points h3 {
-    font-size: 19px;
-    margin-bottom: 6px;
+  .diff-row h3 {
+    font-size: clamp(21px, 2.2vw, 24px);
+    margin-bottom: 10px;
   }
-  .diff-points p {
+  .diff-row p {
     font-size: 16.5px;
     line-height: 1.68;
     color: var(--paper-dim);
     font-weight: 300;
   }
-  .diff-points p :global(strong) {
+  .diff-row p :global(strong) {
     color: var(--paper);
     font-weight: 500;
   }
-  .diff-shots {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 32px;
-    align-items: start;
+
+  /* the slash menu, with the /scripture result laid over its empty corner */
+  .stack {
+    margin: 0;
+  }
+  .stack :global(.stack-back) {
+    width: 82%;
+  }
+  .stack :global(.stack-front) {
+    position: relative;
+    width: 62%;
+    margin: -14% 0 0 auto;
+    box-shadow:
+      0 30px 60px -30px rgba(40, 28, 10, 0.45),
+      0 0 60px -30px var(--accent-glow);
+  }
+  .stack figcaption {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 300;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--muted);
+    text-align: center;
+    max-width: 56ch;
+    margin: 16px auto 0;
+  }
+
+  .motion-tag {
+    text-align: center;
+  }
+
+  .situations :global(.situation-shot) {
+    margin: 0 0 20px;
+  }
+  .situations :global(.situation-shot figcaption) {
+    font-size: 14px;
+    margin-top: 10px;
   }
 
   /* ---- situations ---- */
@@ -403,10 +454,14 @@ const jsonLd = graph(appNode(c.schemaDescription), faqNode(c.path, c.faqs));
   }
 
   @media (max-width: 900px) {
-    .diff-shots,
+    .diff-row,
+    .diff-row:nth-child(even),
     .situations,
     .fit {
       grid-template-columns: 1fr;
+    }
+    .diff-row:nth-child(even) :global(.diff-text) {
+      order: 0;
     }
   }
 

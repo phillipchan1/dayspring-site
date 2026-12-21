@@ -4,9 +4,9 @@ import SectionReveal from "../../components/SectionReveal.astro";
 import ShotFigure from "../../components/compare/ShotFigure.astro";
 import FaqList from "../../components/compare/FaqList.astro";
 import CloseCta from "../../components/compare/CloseCta.astro";
-import ScriptureTeaser from "../../components/ScriptureTeaser.astro";
+import DemoVideo from "../../components/compare/DemoVideo.astro";
 import { importDayOne as c } from "../../content/compare/importDayOne";
-import { shots } from "../../content/compare/shots";
+import { shots, demos, type Shot } from "../../content/compare/shots";
 import { appNode, faqNode, graph, howToNode } from "../../lib/schema";
 
 const jsonLd = graph(
@@ -14,6 +14,9 @@ const jsonLd = graph(
   howToNode(c.path, c.howTo.name, c.howTo.steps),
   faqNode(c.path, c.faqs),
 );
+
+// Shown under "Open your entries" and "Open the Lamp" in step 4.
+const lookAroundShots: (Shot | undefined)[] = [shots.importEntriesDates, shots.importLamp];
 
 const statusLabel = { yes: "Comes across", no: "Stays behind", skip: "Skipped" } as const;
 ---
@@ -29,7 +32,7 @@ const statusLabel = { yes: "Comes across", no: "Stays behind", skip: "Skipped" }
   lead={c.hero.summary}
 >
   <SectionReveal class="lf-section lf-wide lf-flush">
-    <ShotFigure shot={shots.importSummary} />
+    <ShotFigure shot={shots.importSummary} priority />
   </SectionReveal>
 
   {/* ---- before you start ---- */}
@@ -66,6 +69,9 @@ const statusLabel = { yes: "Comes across", no: "Stays behind", skip: "Skipped" }
       <p class="lf-tag">Four steps</p>
       <h2 id="steps-h">{c.stepsHeading}</h2>
     </SectionReveal>
+    <SectionReveal class="steps-demo">
+      <DemoVideo demo={demos.importDayOne} />
+    </SectionReveal>
 
     <ol class="steps">
       <SectionReveal as="li" class="step">
@@ -94,6 +100,7 @@ const statusLabel = { yes: "Comes across", no: "Stays behind", skip: "Skipped" }
         <ol class="lf-prose">
           {c.step2.steps.map((s) => <li set:html={s} />)}
         </ol>
+        <ShotFigure shot={shots.importPanel} />
       </SectionReveal>
 
       <SectionReveal as="li" class="step">
@@ -108,13 +115,18 @@ const statusLabel = { yes: "Comes across", no: "Stays behind", skip: "Skipped" }
         <h3><span class="step-num mono">Step 4</span>{c.step4.title}</h3>
         <div class="lf-prose">
           <p>{c.step4.intro}</p>
-          <ul>
-            {c.step4.items.map((it) => <li set:html={it} />)}
-          </ul>
         </div>
-        <ShotFigure shot={shots.importLamp}>
-          <ScriptureTeaser preview />
-        </ShotFigure>
+        <ShotFigure shot={shots.importProgress} />
+        <ul class="lf-prose look-around">
+          {
+            c.step4.items.map((it, i) => (
+              <li>
+                <Fragment set:html={it} />
+                {lookAroundShots[i] && <ShotFigure shot={lookAroundShots[i]} />}
+              </li>
+            ))
+          }
+        </ul>
       </SectionReveal>
     </ol>
   </section>
@@ -296,6 +308,21 @@ const statusLabel = { yes: "Comes across", no: "Stays behind", skip: "Skipped" }
   }
   .steps h3 {
     margin-bottom: 16px;
+  }
+  .lf-section :global(.steps-demo) {
+    margin-bottom: 52px;
+  }
+  .steps :global(.shot) {
+    margin: 28px 0 0;
+  }
+  .look-around {
+    margin-top: 28px;
+  }
+  .look-around > li + li {
+    margin-top: 14px;
+  }
+  .look-around :global(.shot) {
+    margin: 20px 0 22px;
   }
   .platforms {
     display: grid;
