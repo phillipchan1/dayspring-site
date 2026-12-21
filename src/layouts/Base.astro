@@ -3,7 +3,11 @@ import "../styles/global.css";
 import Nav from "../components/Nav.astro";
 import Footer from "../components/Footer.astro";
 import { site } from "../content/site";
-import { organizationSchema, softwareApplicationSchema } from "../lib/schema";
+import {
+  organizationSchema,
+  softwareApplicationSchema,
+  type JsonLdGraph,
+} from "../lib/schema";
 
 interface Props {
   /** Page <title>. Brand name is prefixed automatically unless `bareTitle`. */
@@ -18,6 +22,11 @@ interface Props {
   bareTitle?: boolean;
   /** Footer style: "full" (closing CTA + links) or "minimal" (links only). */
   footer?: "full" | "minimal";
+  /** Page-specific JSON-LD. When it carries its own SoftwareApplication node,
+      the generic site-wide one is left out so crawlers see a single app. */
+  jsonLd?: JsonLdGraph;
+  /** og:type — "article" for long-form editorial pages. */
+  ogType?: "website" | "article";
 }
 
 const {
@@ -27,7 +36,12 @@ const {
   path,
   bareTitle = false,
   footer = "full",
+  jsonLd,
+  ogType = "website",
 } = Astro.props;
+
+const pageHasApp =
+  jsonLd?.["@graph"]?.some((node) => node["@type"] === "SoftwareApplication") ?? false;
 
 const fullTitle = bareTitle ? title : `${site.name} — ${title}`;
 const canonical = new URL(path ?? Astro.url.pathname, site.url).href;
@@ -68,7 +82,7 @@ const ogImageUrl = new URL(ogImage, site.url).href;
     <meta name="theme-color" content="#0c0d11" />
 
     <!-- Open Graph -->
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
@@ -99,10 +113,15 @@ const ogImageUrl = new URL(ogImage, site.url).href;
       type="application/ld+json"
       set:html={JSON.stringify(organizationSchema())}
     />
-    <script
-      type="application/ld+json"
-      set:html={JSON.stringify(softwareApplicationSchema())}
-    />
+    {
+      !pageHasApp && (
+        <script
+          type="application/ld+json"
+          set:html={JSON.stringify(softwareApplicationSchema())}
+        />
+      )
+    }
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
 
     <!-- Without JS, scroll reveals never fire — show everything immediately. -->
     <noscript>
