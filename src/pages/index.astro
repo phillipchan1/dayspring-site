@@ -200,6 +200,9 @@ import {
         <div class="imported mono">{bringHistory.mock.imported}</div>
         <div class="ready">{bringHistory.mock.ready}</div>
       </div>
+      <p class="import-more">
+        <a href={bringHistory.more.href}>{bringHistory.more.label}</a>
+      </p>
     </SectionReveal>
   </section>
 
@@ -529,6 +532,23 @@ import {
     font-style: italic;
     font-size: 21px;
     color: var(--paper);
+  }
+
+  .import-more {
+    text-align: center;
+    margin-top: 22px;
+  }
+  .import-more a {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.2px;
+    color: var(--dawn-1);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.25s;
+  }
+  .import-more a:hover {
+    border-bottom-color: var(--dawn-1);
   }
 
   /* ===== privacy ===== */

@@ -46,6 +46,8 @@ export const footerLinks = [
   { label: "Features", href: "/features" },
   { label: "FAQ", href: "/faq" },
   { label: "Help", href: "/help" },
+  { label: "Dayspring vs. Day One", href: "/vs/day-one" },
+  { label: "Import from Day One", href: "/import/day-one" },
   { label: "Privacy", href: "/privacy" },
   { label: "A note from the maker", href: "/maker" },
   { label: "Dayspring © 2026", href: "/" },

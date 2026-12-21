@@ -425,6 +425,7 @@ export const bringHistory = {
     imported: "1,240 entries imported",
     ready: "Your first look back is ready.",
   },
+  more: { label: "Coming from Day One? See how the import works →", href: "/import/day-one" },
 };
 
 // ---- ACT III · PRIVACY AS STEWARDSHIP ----------------------

@@ -1,0 +1,278 @@
+---
+// Longform — the editorial shell for comparison and how-to pages
+// (/vs/day-one, /import/day-one). Same conventions as /privacy and the help
+// articles: a centred column, a DawnGlow header, First Light tokens only.
+//
+// Children compose sections with these classes:
+//   .lf-section   vertical rhythm for one section (add .lf-wide to widen)
+//   .lf-tag       mono eyebrow above a heading
+//   .lf-prose     body copy: p, ul, ol, strong, em, code, kbd, a
+import Base from "./Base.astro";
+import SectionReveal from "../components/SectionReveal.astro";
+import DawnGlow from "../components/DawnGlow.astro";
+import type { JsonLdGraph } from "../lib/schema";
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  jsonLd: JsonLdGraph;
+  eyebrow: string;
+  /** H1; may carry <em> for the gold accent. */
+  heading: string;
+  /** Bold run-in label for the lead paragraph, e.g. "The short verdict." */
+  leadLabel?: string;
+  /** Lead paragraph; may carry inline HTML. */
+  lead: string;
+  /** Quiet italic note under the lead (authorship, disclosure). */
+  byline?: string;
+}
+
+const { title, description, path, jsonLd, eyebrow, heading, leadLabel, lead, byline } =
+  Astro.props;
+---
+
+<Base
+  title={title}
+  bareTitle
+  description={description}
+  path={path}
+  jsonLd={jsonLd}
+  ogType="article"
+  footer="minimal"
+>
+  <article class="lf">
+    <header class="lf-head">
+      <div class="glow-host"><DawnGlow variant="bloom" intensity={0.5} /></div>
+      <SectionReveal class="lf-head-inner">
+        <p class="eyebrow mono">{eyebrow}</p>
+        <h1 set:html={heading} />
+        <p class="lead">
+          {leadLabel && <strong>{leadLabel}</strong>}
+          {leadLabel && " "}
+          <Fragment set:html={lead} />
+        </p>
+        {byline && <p class="byline">{byline}</p>}
+      </SectionReveal>
+    </header>
+
+    <slot />
+  </article>
+</Base>
+
+<style>
+  .lf {
+    --col: 720px;
+    --wide: 1040px;
+    padding: 0 28px;
+  }
+
+  /* ---- header ---- */
+  .lf-head {
+    position: relative;
+    padding: 190px 0 36px;
+    max-width: 860px;
+    margin: 0 auto;
+    text-align: center;
+  }
+  .glow-host {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .lf-head .eyebrow {
+    position: relative;
+    font-size: 12.5px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--dawn-1);
+    margin-bottom: 26px;
+  }
+  .lf-head h1 {
+    position: relative;
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: clamp(34px, 5.4vw, 60px);
+    line-height: 1.06;
+    letter-spacing: -1.2px;
+    max-width: 20ch;
+    margin: 0 auto 30px;
+  }
+  .lf-head h1 :global(em) {
+    font-style: italic;
+    color: var(--gold);
+  }
+  .lf-head .lead {
+    position: relative;
+    font-size: 18.5px;
+    color: var(--paper-dim);
+    font-weight: 300;
+    line-height: 1.68;
+    max-width: 680px;
+    margin: 0 auto;
+    text-align: left;
+  }
+  .lf-head .lead strong {
+    color: var(--paper);
+    font-weight: 500;
+  }
+  .lf-head .lead :global(code) {
+    font-family: var(--font-mono);
+    font-size: 0.86em;
+    color: var(--paper);
+  }
+  .lf-head .byline {
+    position: relative;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 300;
+    font-size: 16px;
+    color: var(--muted);
+    max-width: 680px;
+    margin: 22px auto 0;
+    text-align: left;
+  }
+
+  /* ---- sections ---- */
+  .lf :global(.lf-section) {
+    max-width: var(--col);
+    margin: 0 auto;
+    padding: 56px 0;
+  }
+  .lf :global(.lf-section.lf-wide) {
+    max-width: var(--wide);
+  }
+  .lf :global(.lf-section + .lf-section) {
+    border-top: 1px solid var(--border-dim);
+  }
+  .lf :global(.lf-section.lf-flush) {
+    border-top: 0;
+    padding-top: 8px;
+  }
+  .lf :global(.lf-tag) {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    letter-spacing: 2.4px;
+    text-transform: uppercase;
+    color: var(--dawn-1);
+    margin-bottom: 14px;
+  }
+  .lf :global(.lf-section h2) {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: clamp(28px, 3.8vw, 42px);
+    letter-spacing: -0.8px;
+    line-height: 1.1;
+    color: var(--paper);
+    margin-bottom: 22px;
+  }
+  .lf :global(.lf-section h2 em) {
+    font-style: italic;
+    color: var(--gold);
+  }
+  .lf :global(.lf-section h3) {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(20px, 2.4vw, 24px);
+    letter-spacing: -0.3px;
+    line-height: 1.25;
+    color: var(--paper);
+    margin: 0 0 12px;
+  }
+
+  /* ---- prose ---- */
+  .lf :global(.lf-prose) {
+    font-size: 17.5px;
+    line-height: 1.72;
+    color: var(--paper-dim);
+    font-weight: 300;
+  }
+  .lf :global(.lf-prose p) {
+    margin-bottom: 20px;
+  }
+  .lf :global(.lf-prose p:last-child) {
+    margin-bottom: 0;
+  }
+  .lf :global(.lf-prose ul),
+  .lf :global(.lf-prose ol) {
+    margin: 0 0 22px 22px;
+  }
+  .lf :global(.lf-prose li) {
+    margin-bottom: 10px;
+    padding-left: 4px;
+  }
+  .lf :global(.lf-prose li::marker) {
+    color: var(--dawn-1);
+  }
+  .lf :global(.lf-prose strong) {
+    color: var(--paper);
+    font-weight: 500;
+  }
+  .lf :global(.lf-prose em) {
+    font-style: italic;
+    color: var(--paper);
+  }
+  .lf :global(.lf-prose a),
+  .lf :global(.lf-link) {
+    color: var(--dawn-1);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(243, 189, 118, 0.35);
+    transition: border-color 0.25s;
+  }
+  .lf :global(.lf-prose a:hover),
+  .lf :global(.lf-link:hover) {
+    border-bottom-color: var(--dawn-1);
+  }
+  .lf :global(code) {
+    font-family: var(--font-mono);
+    font-size: 0.84em;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 1px 6px;
+    color: var(--paper);
+    white-space: nowrap;
+  }
+  .lf :global(kbd) {
+    font-family: var(--font-mono);
+    font-size: 0.82em;
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    padding: 1px 7px;
+    color: var(--paper);
+    white-space: nowrap;
+  }
+
+  /* ---- colophon ---- */
+  .lf :global(.lf-colophon) {
+    max-width: var(--col);
+    margin: 0 auto;
+    padding: 10px 0 70px;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 300;
+    font-size: 15.5px;
+    color: var(--muted);
+    text-align: center;
+  }
+  .lf :global(.lf-colophon a) {
+    color: var(--dawn-1);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(243, 189, 118, 0.35);
+  }
+
+  @media (max-width: 600px) {
+    .lf {
+      padding: 0 22px;
+    }
+    .lf-head {
+      padding: 140px 0 28px;
+    }
+    .lf :global(.lf-section) {
+      padding: 44px 0;
+    }
+  }
+</style>

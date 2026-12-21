@@ -28,6 +28,9 @@ Go to **Settings → Import & backup**.
 Every journal in the export comes in at once. Full timestamps, tags and starred
 entries carry over, and photos are imported. Audio recordings and PDFs are not.
 
+For the full walkthrough, including exporting from Day One on iPhone, see
+[how to import Day One into Dayspring](/import/day-one).
+
 ## Diarly
 
 1. Open Diarly on your Mac, then **Diarly → Preferences → Sync & Backup**.

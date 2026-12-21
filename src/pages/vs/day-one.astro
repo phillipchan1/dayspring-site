@@ -1,0 +1,513 @@
+---
+import Longform from "../../layouts/Longform.astro";
+import SectionReveal from "../../components/SectionReveal.astro";
+import ShotFigure from "../../components/compare/ShotFigure.astro";
+import FaqList from "../../components/compare/FaqList.astro";
+import CloseCta from "../../components/compare/CloseCta.astro";
+import DemoVideo from "../../components/compare/DemoVideo.astro";
+import { vsDayOne as c } from "../../content/compare/vsDayOne";
+import { shots, demos, type Shot } from "../../content/compare/shots";
+import { appNode, faqNode, graph } from "../../lib/schema";
+
+const jsonLd = graph(appNode(c.schemaDescription), faqNode(c.path, c.faqs));
+
+// Situation 1 is about prayer (the Altar), situation 2 about a hard season (the Ascent).
+const situationShots: (Shot | undefined)[] = [shots.vsAltarSubjects, shots.vsAscent];
+---
+
+<Longform
+  title={c.meta.title}
+  description={c.meta.description}
+  path={c.path}
+  jsonLd={jsonLd}
+  eyebrow={c.hero.eyebrow}
+  heading={c.hero.heading}
+  leadLabel={c.hero.verdictLabel}
+  lead={c.hero.verdict}
+  byline={c.hero.byline}
+>
+  <SectionReveal class="lf-section lf-wide lf-flush">
+    <ShotFigure shot={shots.vsHero} priority />
+  </SectionReveal>
+
+  {/* ---- side by side ---- */}
+  <section class="lf-section lf-wide" id="side-by-side" aria-labelledby="side-by-side-h">
+    <SectionReveal>
+      <p class="lf-tag">At a glance</p>
+      <h2 id="side-by-side-h">{c.table.heading}</h2>
+    </SectionReveal>
+    <SectionReveal>
+      <div class="cmp-scroll">
+        <table class="cmp">
+          <caption class="sr-only">Day One and Dayspring compared, feature by feature</caption>
+          <thead>
+            <tr>
+              <th scope="col"><span class="sr-only">Feature</span></th>
+              <th scope="col">{c.table.columns[0]}</th>
+              <th scope="col" class="ours">{c.table.columns[1]}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              c.table.rows.map((row) => (
+                <tr>
+                  <th scope="row">{row.label}</th>
+                  <td data-label={c.table.columns[0]} set:html={row.dayOne} />
+                  <td data-label={c.table.columns[1]} class="ours" set:html={row.dayspring} />
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="sources">{c.table.sources}</p>
+    </SectionReveal>
+  </section>
+
+  {/* ---- where Day One is excellent ---- */}
+  <section class="lf-section" aria-labelledby="excellent-h">
+    <SectionReveal>
+      <h2 id="excellent-h">{c.dayOneExcellent.heading}</h2>
+      <div class="lf-prose">
+        {c.dayOneExcellent.paragraphs.map((p) => <p>{p}</p>)}
+      </div>
+    </SectionReveal>
+  </section>
+
+  {/* ---- where Dayspring is different ---- */}
+  <section class="lf-section lf-wide" aria-labelledby="different-h">
+    <SectionReveal class="diff-copy">
+      <h2 id="different-h">{c.dayspringDifferent.heading}</h2>
+      <p class="lf-prose intro">{c.dayspringDifferent.intro}</p>
+    </SectionReveal>
+    <ul class="diff-rows">
+      {
+        c.dayspringDifferent.points.map((pt, i) => (
+          <li class="diff-row">
+            <SectionReveal class="diff-text">
+              <h3>{pt.title}</h3>
+              <p set:html={pt.body} />
+            </SectionReveal>
+            <SectionReveal class="diff-visual" delay={80}>
+              {i === 0 && (
+                <figure class="stack">
+                  <ShotFigure shot={shots.vsSlashMenu} bare class="stack-back" />
+                  <ShotFigure shot={shots.vsScriptureResults} bare class="stack-front" />
+                  <figcaption>{shots.vsSlashMenu.caption} {shots.vsScriptureResults.caption}</figcaption>
+                </figure>
+              )}
+              {i === 1 && <ShotFigure shot={shots.vsRitualExamen} size="inline" />}
+              {i === 2 && <ShotFigure shot={shots.vsLamp} size="inline" />}
+              {i === 3 && <ShotFigure shot={shots.vsLampBook} size="inline" />}
+            </SectionReveal>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  {/* ---- in motion ---- */}
+  <section class="lf-section lf-wide" aria-label="Dayspring in thirty seconds">
+    <SectionReveal>
+      <p class="lf-tag motion-tag">In motion</p>
+      <DemoVideo demo={demos.vsDayOne} />
+    </SectionReveal>
+  </section>
+
+  {/* ---- four real situations ---- */}
+  <section class="lf-section lf-wide" aria-labelledby="situations-h">
+    <SectionReveal>
+      <h2 id="situations-h">{c.situations.heading}</h2>
+    </SectionReveal>
+    <ol class="situations">
+      {
+        c.situations.items.map((s, i) => (
+          <SectionReveal as="li" class="situation" delay={i * 40}>
+            <p class="num mono">{String(i + 1).padStart(2, "0")}</p>
+            <h3>{s.title}</h3>
+            <dl>
+              <div>
+                <dt class="mono">In Day One</dt>
+                <dd set:html={s.dayOne} />
+              </div>
+              <div>
+                <dt class="mono ours">In Dayspring</dt>
+                <dd set:html={s.dayspring} />
+              </div>
+            </dl>
+            {situationShots[i] && (
+              <ShotFigure shot={situationShots[i]} size="inline" class="situation-shot" />
+            )}
+            <p class="trade">
+              <strong>The trade:</strong> <Fragment set:html={s.trade} />
+            </p>
+          </SectionReveal>
+        ))
+      }
+    </ol>
+  </section>
+
+  {/* ---- who should stay / who it's for ---- */}
+  <section class="lf-section lf-wide" aria-label="Which journal fits">
+    <div class="fit">
+      <SectionReveal class="fit-card stay">
+        <h2>{c.stayWithDayOne.heading}</h2>
+        <ul class="lf-prose">
+          {c.stayWithDayOne.items.map((it) => <li set:html={it} />)}
+        </ul>
+      </SectionReveal>
+      <SectionReveal class="fit-card for" delay={80}>
+        <h2>{c.dayspringFor.heading}</h2>
+        <ul class="lf-prose">
+          {c.dayspringFor.items.map((it) => <li set:html={it} />)}
+        </ul>
+      </SectionReveal>
+    </div>
+  </section>
+
+  {/* ---- bringing your Day One journal ---- */}
+  <section class="lf-section" id="bring" aria-labelledby="bring-h">
+    <SectionReveal>
+      <h2 id="bring-h">{c.bring.heading}</h2>
+      <div class="lf-prose">
+        <p set:html={c.bring.intro} />
+        <ol>
+          {c.bring.steps.map((s) => <li set:html={s} />)}
+        </ol>
+        <p set:html={c.bring.after} />
+      </div>
+    </SectionReveal>
+    <SectionReveal>
+      <ShotFigure shot={shots.vsImportPanel} />
+    </SectionReveal>
+  </section>
+
+  {/* ---- try it honestly ---- */}
+  <SectionReveal>
+    <CloseCta
+      id="try"
+      heading={c.tryIt.heading}
+      body={c.tryIt.body}
+      primary={c.tryIt.primary}
+      secondary={c.tryIt.secondary}
+    />
+  </SectionReveal>
+
+  {/* ---- FAQ ---- */}
+  <section class="lf-section lf-flush" id="faq" aria-labelledby="faq-h">
+    <SectionReveal>
+      <h2 id="faq-h">{c.faqHeading}</h2>
+      <FaqList faqs={c.faqs} />
+    </SectionReveal>
+  </section>
+
+  <p class="lf-colophon">{c.colophon}</p>
+</Longform>
+
+<style>
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  /* ---- comparison table ---- */
+  .cmp-scroll {
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+  .cmp {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15.5px;
+    line-height: 1.6;
+  }
+  .cmp thead th {
+    font-family: var(--font-mono);
+    font-weight: 400;
+    font-size: 11.5px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: left;
+    padding: 20px 22px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .cmp thead th.ours {
+    color: var(--dawn-1);
+  }
+  .cmp tbody th {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 16px;
+    color: var(--paper);
+    text-align: left;
+    vertical-align: top;
+    width: 18%;
+    padding: 18px 22px;
+  }
+  .cmp td {
+    vertical-align: top;
+    color: var(--paper-dim);
+    font-weight: 300;
+    width: 41%;
+    padding: 18px 22px;
+  }
+  .cmp .ours {
+    background: color-mix(in srgb, var(--dawn-1) 5%, transparent);
+  }
+  .cmp thead th.ours {
+    box-shadow: inset 0 2px 0 var(--dawn-1);
+  }
+  .cmp tbody tr + tr > * {
+    border-top: 1px solid var(--border-dim);
+  }
+  .cmp td :global(strong) {
+    color: var(--paper);
+    font-weight: 500;
+  }
+  .cmp td :global(em) {
+    font-style: italic;
+    color: var(--paper);
+  }
+  .sources {
+    font-size: 13.5px;
+    line-height: 1.6;
+    font-style: italic;
+    color: var(--muted);
+    margin-top: 16px;
+    max-width: 90ch;
+  }
+
+  /* ---- where Dayspring is different ---- */
+  .lf-section :global(.diff-copy) {
+    max-width: 720px;
+    margin: 0 auto 56px;
+  }
+  .diff-rows {
+    list-style: none;
+    display: grid;
+    gap: clamp(56px, 8vw, 96px);
+  }
+  .diff-row {
+    display: grid;
+    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+    gap: clamp(32px, 5vw, 64px);
+    align-items: center;
+  }
+  .diff-row:nth-child(even) {
+    grid-template-columns: minmax(0, 1.28fr) minmax(0, 0.72fr);
+  }
+  .diff-row:nth-child(even) :global(.diff-text) {
+    order: 2;
+  }
+  .diff-row :global(.diff-text) {
+    padding-left: 18px;
+    border-left: 1px solid var(--border-strong);
+  }
+  .diff-row h3 {
+    font-size: clamp(21px, 2.2vw, 24px);
+    margin-bottom: 10px;
+  }
+  .diff-row p {
+    font-size: 16.5px;
+    line-height: 1.68;
+    color: var(--paper-dim);
+    font-weight: 300;
+  }
+  .diff-row p :global(strong) {
+    color: var(--paper);
+    font-weight: 500;
+  }
+
+  /* the slash menu, with the /scripture result laid over its empty corner */
+  .stack {
+    margin: 0;
+  }
+  .stack :global(.stack-back) {
+    width: 82%;
+  }
+  .stack :global(.stack-front) {
+    position: relative;
+    width: 62%;
+    margin: -14% 0 0 auto;
+    box-shadow:
+      0 30px 60px -30px rgba(40, 28, 10, 0.45),
+      0 0 60px -30px var(--accent-glow);
+  }
+  .stack figcaption {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 300;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--muted);
+    text-align: center;
+    max-width: 56ch;
+    margin: 16px auto 0;
+  }
+
+  .motion-tag {
+    text-align: center;
+  }
+
+  .situations :global(.situation-shot) {
+    margin: 0 0 20px;
+  }
+  .situations :global(.situation-shot figcaption) {
+    font-size: 14px;
+    margin-top: 10px;
+  }
+
+  /* ---- situations ---- */
+  .situations {
+    list-style: none;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+  }
+  .situations :global(.situation) {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: var(--card-grad);
+    padding: 28px 28px 24px;
+  }
+  .num {
+    font-size: 11.5px;
+    letter-spacing: 2px;
+    color: var(--dawn-1);
+    margin-bottom: 12px;
+  }
+  .situations dl {
+    display: grid;
+    gap: 16px;
+    margin: 6px 0 20px;
+  }
+  .situations dt {
+    font-size: 10.5px;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+  .situations dt.ours {
+    color: var(--dawn-1);
+  }
+  .situations dd {
+    font-size: 15.5px;
+    line-height: 1.65;
+    color: var(--paper-dim);
+    font-weight: 300;
+  }
+  .situations dd :global(a) {
+    color: var(--dawn-1);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(243, 189, 118, 0.35);
+  }
+  .trade {
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-dim);
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: 16.5px;
+    line-height: 1.55;
+    color: var(--paper);
+  }
+  .trade strong {
+    font-weight: 500;
+    color: var(--gold);
+  }
+
+  /* ---- fit ---- */
+  .fit {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 22px;
+    align-items: start;
+  }
+  .fit :global(.fit-card) {
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 32px 30px 18px;
+  }
+  .fit :global(.fit-card.stay) {
+    background: var(--surface);
+  }
+  .fit :global(.fit-card.for) {
+    background: var(--card-grad);
+    box-shadow: 0 0 60px -30px var(--accent-glow);
+  }
+  .fit h2 {
+    font-size: clamp(24px, 2.8vw, 30px);
+    margin-bottom: 18px;
+  }
+  .fit ul {
+    font-size: 16.5px;
+  }
+
+  @media (max-width: 900px) {
+    .diff-row,
+    .diff-row:nth-child(even),
+    .situations,
+    .fit {
+      grid-template-columns: 1fr;
+    }
+    .diff-row:nth-child(even) :global(.diff-text) {
+      order: 0;
+    }
+  }
+
+  /* the table becomes one card per row on narrow screens */
+  @media (max-width: 720px) {
+    .cmp thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+    .cmp,
+    .cmp tbody,
+    .cmp tr,
+    .cmp th,
+    .cmp td {
+      display: block;
+      width: 100%;
+    }
+    .cmp tbody tr + tr > * {
+      border-top: 0;
+    }
+    .cmp tbody tr + tr {
+      border-top: 1px solid var(--border);
+    }
+    .cmp tbody th {
+      width: 100%;
+      font-size: 18px;
+      padding: 20px 20px 8px;
+    }
+    .cmp td {
+      padding: 8px 20px 14px;
+    }
+    .cmp td::before {
+      content: attr(data-label);
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .cmp td.ours::before {
+      color: var(--dawn-1);
+    }
+  }
+</style>
