@@ -45,6 +45,35 @@ Rules:
 > only if a capture reads better — and if so, drop the capture into a matching
 > desktop frame at the size above so there's no layout shift.
 
+## Day One pages (`/vs/day-one`, `/import/day-one`)
+
+These slots live in one map, [`src/content/compare/shots.ts`](src/content/compare/shots.ts),
+with each slot's alt text and caption. To swap a capture in:
+
+1. Export at @2x and save `{file}.png` and `{file}@2x.png` in
+   `public/screenshots/compare/`.
+2. Set `ready: true` on that entry. Nothing else changes: `<ShotFigure>` keeps
+   the same aspect ratio, so there's no layout shift.
+
+Until then, `mock` slots show the existing native app mock and `placeholder`
+slots show a quiet window frame marked "Screenshot coming". Real UI and demo
+data only. Day One UI comes from our own test journal.
+
+| Slot key             | Page              | Shows                                                   | Until captured                  | File stem                   | Intrinsic size |
+| -------------------- | ----------------- | ------------------------------------------------------- | ------------------------------- | --------------------------- | -------------- |
+| `vsHero`             | `/vs/day-one`     | Day One entry beside a Dayspring entry (Psalm 112:7 + /pray) | split placeholder          | `vs-day-one-hero`           | 1120 × 540     |
+| `vsSlashMenu`        | `/vs/day-one`     | Slash menu open mid-entry                               | `<SlashCommandsMock>`           | `vs-slash-menu`             | 560 × 420      |
+| `vsLamp`             | `/vs/day-one`     | The Lamp, all 66 books, a season selected               | `<ScriptureTeaser>`             | `vs-lamp`                   | 560 × 420      |
+| `vsImportPanel`      | `/vs/day-one`     | Settings → Import & backup with a Day One .zip          | placeholder                     | `vs-import-panel`           | 960 × 560      |
+| `importSummary`      | `/import/day-one` | Import summary after a multi-year import (hero)         | placeholder                     | `import-summary`            | 1120 × 540     |
+| `importDayOneExport` | `/import/day-one` | Day One for Mac, File → Export with JSON selected       | placeholder                     | `import-day-one-export-mac` | 960 × 560      |
+| `importPreview`      | `/import/day-one` | Import preview: entries, date range, skipped files      | placeholder                     | `import-preview`            | 960 × 560      |
+| `importLamp`         | `/import/day-one` | The Lamp after an import                                | `<ScriptureTeaser preview>`     | `import-lamp`               | 560 × 420      |
+
+Not yet slotted on the pages (from the shot list, for later): the two
+30-second silent demos, Day One iPhone Import/Export, photo upload progress,
+and the entries list on original dates.
+
 ## Pending slots (added when the other routes are built)
 
 These pages need the missing copy docs (`dayspring-onepager-copy.md`,

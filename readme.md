@@ -70,6 +70,12 @@ All six routes are built:
 - **/privacy** — stewardship framing; only true claims, no overclaiming.
 - **/maker** — a personal founder note (first-person; ⚠️ draft for Phil to
   make his own — confirm the signature and add real specifics).
+- **/vs/day-one** and **/import/day-one** — an honest comparison and an import
+  walkthrough. Copy in `src/content/compare/`, shell in
+  `src/layouts/Longform.astro`. Each page ships its own JSON-LD
+  (SoftwareApplication + FAQPage, plus HowTo on the import page). After a
+  build, `npm run verify:seo` checks the HTML for title, description,
+  canonical, Open Graph, JSON-LD and the sitemap entry.
 
 Copy follows the Notion brand doc + one-pager + manifesto and their language
 guardrails (use: becoming/formation/seasons/the arc/carried; ban: "journaling
