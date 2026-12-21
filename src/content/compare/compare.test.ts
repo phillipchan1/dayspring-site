@@ -1,7 +1,9 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { vsDayOne } from "./vsDayOne";
 import { importDayOne, SUPPORT_EMAIL } from "./importDayOne";
-import { shots } from "./shots";
+import { shots, demos } from "./shots";
 import { appNode, faqNode, howToNode, pageUrl, publisherName } from "../../lib/schema";
 import { footerLinks, site } from "../site";
 
@@ -71,11 +73,34 @@ describe("Day One pages — structured data", () => {
   });
 });
 
+const publicFile = (src: string) => existsSync(join(process.cwd(), "public", src));
+
 describe("screenshot slots", () => {
   it("every slot has alt text and a caption", () => {
     for (const shot of Object.values(shots)) {
       expect(shot.alt.length).toBeGreaterThan(20);
       expect(shot.caption.length).toBeGreaterThan(10);
+    }
+  });
+
+  it("every ready slot points at a 1600×1000 .webp that exists", () => {
+    for (const shot of Object.values(shots).filter((s) => s.ready)) {
+      expect(shot.src).toMatch(/\.webp$/);
+      expect([shot.width, shot.height]).toEqual([1600, 1000]);
+      expect(publicFile(shot.src), shot.src).toBe(true);
+    }
+  });
+
+  it("only the native Day One export dialog is still owed", () => {
+    const pending = Object.entries(shots).filter(([, s]) => !s.ready);
+    expect(pending.map(([id]) => id)).toEqual(["importDayOneExport"]);
+    expect(pending[0][1]).toMatchObject({ status: "needs-phil-capture" });
+  });
+
+  it("every demo's video and poster exist", () => {
+    for (const demo of Object.values(demos)) {
+      expect(publicFile(demo.src), demo.src).toBe(true);
+      expect(publicFile(demo.poster), demo.poster).toBe(true);
     }
   });
 });

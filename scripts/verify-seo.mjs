@@ -1,9 +1,10 @@
 // Post-build check for prerendered marketing pages: each route must ship as
 // real HTML with its own title, description, canonical, Open Graph tags and
-// parseable JSON-LD, and must be listed in the sitemap.
+// parseable JSON-LD, must be listed in the sitemap, and every image, video and
+// poster it references must exist in the build.
 //
 //   npm run build && npm run verify:seo
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 const ORIGIN = "https://www.usedayspring.app";
@@ -68,6 +69,15 @@ for (const route of routes) {
   const text = decode(html.replace(/<[^>]+>/g, " "));
   for (const phrase of route.mustContain) check(text.includes(phrase), `copy: “${phrase}”`);
   check(sitemap.includes(`<loc>${url}/</loc>`) || sitemap.includes(`<loc>${url}</loc>`), "in sitemap");
+
+  const media = [
+    ...html.matchAll(/<(?:img|source|video)\b[^>]*?\s(?:src|poster)="(\/[^"]+)"/g),
+    ...html.matchAll(/<video\b[^>]*?\sposter="(\/[^"]+)"/g),
+  ].map((m) => m[1]);
+  const missing = [...new Set(media)].filter((src) => !existsSync(join(DIST, src)));
+  check(media.length > 0 && missing.length === 0, `media files exist (${new Set(media).size})${missing.length ? `: missing ${missing.join(", ")}` : ""}`);
+  check(html.includes("<video"), "demo video");
+  check(!/Screenshot coming/i.test(html), "no placeholder frames");
 }
 
 if (failed) {
