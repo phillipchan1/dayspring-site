@@ -47,32 +47,56 @@ Rules:
 
 ## Day One pages (`/vs/day-one`, `/import/day-one`)
 
-These slots live in one map, [`src/content/compare/shots.ts`](src/content/compare/shots.ts),
-with each slot's alt text and caption. To swap a capture in:
+Every capture and demo lives in one map, [`src/content/compare/shots.ts`](src/content/compare/shots.ts),
+with its alt text and caption. Files are in `public/screenshots/compare/`:
 
-1. Export at @2x and save `{file}.png` and `{file}@2x.png` in
-   `public/screenshots/compare/`.
-2. Set `ready: true` on that entry. Nothing else changes: `<ShotFigure>` keeps
-   the same aspect ratio, so there's no layout shift.
+- **Screenshots:** `.webp` at **1600 × 1000** (16:10). They carry their own
+  backdrop and window, so `<ShotFigure>` frames them plainly (rounded border,
+  `width: 100%; height: auto`, nothing cropped or stretched).
+- **Demos:** silent `.mp4` at **1280 × 720**, 30 s, captions burned in.
+  `<DemoVideo>` plays them `autoplay muted loop playsinline controls
+  preload="metadata"` with a `.webp` poster; visitors who prefer reduced
+  motion get the poster and controls instead.
 
-Until then, `mock` slots show the existing native app mock and `placeholder`
-slots show a quiet window frame marked "Screenshot coming". Real UI and demo
-data only. Day One UI comes from our own test journal.
+A slot with `ready: false` renders nothing, so its step stands on its text. To
+add a capture: save the `.webp` at 1600 × 1000, point `src` at it, and set
+`ready: true`. `npm test` checks that every ready slot's file exists at that
+size, and `npm run verify:seo` checks that every image, video and poster on
+both pages exists in the build.
 
-| Slot key             | Page              | Shows                                                   | Until captured                  | File stem                   | Intrinsic size |
-| -------------------- | ----------------- | ------------------------------------------------------- | ------------------------------- | --------------------------- | -------------- |
-| `vsHero`             | `/vs/day-one`     | Day One entry beside a Dayspring entry (Psalm 112:7 + /pray) | split placeholder          | `vs-day-one-hero`           | 1120 × 540     |
-| `vsSlashMenu`        | `/vs/day-one`     | Slash menu open mid-entry                               | `<SlashCommandsMock>`           | `vs-slash-menu`             | 560 × 420      |
-| `vsLamp`             | `/vs/day-one`     | The Lamp, all 66 books, a season selected               | `<ScriptureTeaser>`             | `vs-lamp`                   | 560 × 420      |
-| `vsImportPanel`      | `/vs/day-one`     | Settings → Import & backup with a Day One .zip          | placeholder                     | `vs-import-panel`           | 960 × 560      |
-| `importSummary`      | `/import/day-one` | Import summary after a multi-year import (hero)         | placeholder                     | `import-summary`            | 1120 × 540     |
-| `importDayOneExport` | `/import/day-one` | Day One for Mac, File → Export with JSON selected       | placeholder                     | `import-day-one-export-mac` | 960 × 560      |
-| `importPreview`      | `/import/day-one` | Import preview: entries, date range, skipped files      | placeholder                     | `import-preview`            | 960 × 560      |
-| `importLamp`         | `/import/day-one` | The Lamp after an import                                | `<ScriptureTeaser preview>`     | `import-lamp`               | 560 × 420      |
+Real UI and demo data only. Day One UI comes from our own test journal.
 
-Not yet slotted on the pages (from the shot list, for later): the two
-30-second silent demos, Day One iPhone Import/Export, photo upload progress,
-and the entries list on original dates.
+### `/vs/day-one`
+
+| Slot key             | Where on the page                               | File                                  |
+| -------------------- | ----------------------------------------------- | ------------------------------------- |
+| `vsHero`             | Hero                                            | `dayspring-hero-entry.webp`           |
+| `vsSlashMenu`        | Different → "The page holds the inner life"     | `dayspring-slash-menu.webp`           |
+| `vsScriptureResults` | Same row, laid over the slash menu's corner     | `dayspring-scripture-results.webp`    |
+| `vsRitualExamen`     | Different → "Old practices, as scaffolding"     | `dayspring-ritual-examen.webp`        |
+| `vsLamp`             | Different → "Your words, read back"             | `dayspring-lamp-all.webp`             |
+| `vsLampBook`         | Different → "Nothing invented"                  | `dayspring-lamp-book.webp`            |
+| `vsAltarSubjects`    | Situation 1 (morning prayer)                    | `dayspring-altar-subjects.webp`       |
+| `vsAscent`           | Situation 2 (a hard season)                     | `dayspring-ascent.webp`               |
+| `vsImportPanel`      | Bringing your Day One journal                   | `dayspring-import-panel.webp`         |
+| demo `vsDayOne`      | "In motion", after Different                    | `dayspring-vs-day-one-demo.mp4` (poster: `dayspring-hero-entry.webp`) |
+
+### `/import/day-one`
+
+| Slot key             | Where on the page                               | File                                  |
+| -------------------- | ----------------------------------------------- | ------------------------------------- |
+| `importSummary`      | Hero                                            | `dayspring-import-summary.webp`       |
+| demo `importDayOne`  | Top of "Step by step"                           | `dayspring-import-day-one-demo.mp4` (poster: `dayspring-import-summary.webp`) |
+| `importDayOneExport` | Step 1 — **not rendered** (see below)           | `day-one-export-mac.webp`             |
+| `importPanel`        | Step 2                                          | `dayspring-import-panel.webp`         |
+| `importPreview`      | Step 3                                          | `dayspring-import-preview.webp`       |
+| `importProgress`     | Step 4, after "Confirm the import"              | `dayspring-import-progress.webp`      |
+| `importEntriesDates` | Step 4, under "Open your entries"               | `dayspring-entries-dates.webp`        |
+| `importLamp`         | Step 4, under "Open the Lamp"                   | `dayspring-lamp-all.webp`             |
+
+**Still owed — `needs-phil-capture`:** only `importDayOneExport`, the native
+Day One for Mac export dialog (File → Export with JSON selected), captured
+from our own test journal. Until it lands, Step 1 shows its text steps alone.
 
 ## Pending slots (added when the other routes are built)
 
